@@ -1,0 +1,436 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0d0e15;
+    color: #f4f3fc;
+    font: 15px system-ui;
+    --mut: #aaaabe;
+    --line: #2a2b39;
+    --purple: #b49aff;
+    color-scheme: dark;
+}
+
+main, header {
+    width: min(1140px,92%);
+    margin: auto;
+}
+
+header, .row, nav, button, .task, .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.row, header {
+    justify-content: space-between;
+}
+
+header {
+    height: 78px;
+}
+
+.logo {
+    font-size: 27px;
+    letter-spacing: -1px;
+    font-weight: 700;
+    gap: 8px;
+}
+
+svg {
+    vertical-align: middle;
+}
+
+button, input, select {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+button {
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 550;
+    gap: 8px;
+}
+
+button:hover, nav .on {
+    background: #28243e;
+    color: #c3aeff;
+}
+
+nav {
+    gap: 5px;
+    color: var(--mut);
+}
+
+.primary {
+    background: #bda8ff;
+    color: #20163e;
+    font-weight: 700;
+}
+
+.primary:hover {
+    background: #d3c4ff;
+    color: #150b26;
+}
+
+section, dialog {
+    background: #161720;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 26px;
+}
+
+section {
+    margin-bottom: 18px;
+}
+
+#hero {
+    background: radial-gradient(ellipse at 78% 60%, #402776, transparent 50%), linear-gradient(110deg, #211d36, #16152b);
+    position: relative;
+    overflow: hidden;
+    padding: 27px 32px;
+    border-color: #393052;
+}
+
+#hero img {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    max-width: 52%;
+}
+
+#hero > div {
+    position: relative;
+    max-width: 48%;
+}
+
+h1, h2, p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin: 6px 0;
+}
+
+h2 {
+    font-size: 18px;
+    letter-spacing: -.4px;
+}
+
+small, .mut, p {
+    color: var(--mut);
+    font-size: 13px;
+}
+
+p {
+    font-size: 15px;
+    color: #d3cde7;
+}
+
+.date {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    font-weight: 700;
+    color: #c6b4ff;
+}
+
+#track {
+    height: 7px;
+    border-radius: 9px;
+    background: #ffffff1c;
+    flex: 1;
+    overflow: hidden;
+}
+
+#bar {
+    height: 100%;
+    background: linear-gradient(90deg, #8765ff, #d2b6ff);
+    border-radius: 9px;
+}
+
+#pct {
+    color: #d5c8ff;
+    font-size: 14px;
+}
+
+.scroll {
+    overflow: auto;
+}
+
+.graph {
+    min-width: 720px;
+    margin: 20px 0 14px;
+    display: grid;
+    gap: 4px;
+    align-items: center;
+    font-size: 11px;
+    color: var(--mut);
+}
+
+.cell, .key {
+    background: var(--color);
+    border-radius: 4px;
+    aspect-ratio: 1;
+    padding: 0;
+}
+
+.cell:hover, .cell:focus-visible {
+    outline: 2px solid white;
+    background: var(--color);
+}
+
+.key {
+    width: 13px;
+    display: inline-block;
+}
+
+.legend {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.legend small {
+    margin: 0 5px;
+}
+
+.bottom {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+}
+
+.task {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+}
+
+.task:last-child {
+    border: none;
+}
+
+.task input {
+    appearance: none;
+    border: 1.5px solid #77788f;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.task input:checked {
+    background: #ae92ff;
+    border: none;
+}
+
+.task input:checked:after {
+    content: '✓';
+    display: block;
+    text-align: center;
+    color: #1a1330;
+    font-weight: 800;
+}
+
+.task:has(:checked) span {
+    text-decoration: line-through;
+    color: var(--mut);
+}
+
+.tag {
+    margin-left: auto;
+    background: #25223c;
+    color: #c3abff;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.task small {
+    width: 42px;
+    text-align: right;
+}
+
+.outline, select, input[type=text], input[type=time] {
+    border: 1px solid #393948;
+    background: #1c1d29;
+}
+
+.outline, select {
+    font-size: 13px;
+    padding: 7px 11px;
+}
+
+.accent {
+    color: #b699ff;
+}
+
+.gold {
+    color: #ffcf65;
+}
+
+.metric {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.metric:last-child {
+    border: none;
+}
+
+.metric i {
+    background: #ffffff08;
+    padding: 11px;
+    border-radius: 13px;
+}
+
+.metric b {
+    font-size: 23px;
+    margin-left: auto;
+}
+
+dialog {
+    width: min(410px,92%);
+}
+
+dialog::backdrop {
+    background: #050613bb;
+}
+
+form > * {
+    margin: 13px 0;
+}
+
+form input, form select {
+    width: 100%;
+}
+
+form label {
+    display: block;
+    color: #cccbde;
+}
+
+form label > * {
+    margin-top: 6px;
+}
+
+[hidden] {
+    display: none!important;
+}
+
+footer {
+    padding: 0 0 20px;
+    text-align: center;
+}
+
+#taskList {
+    margin-top: 10px;
+}
+
+.tag.bonus {
+    background: #372e21;
+    color: #ffcf65;
+}
+
+.tag.health {
+    background: #193332;
+    color: #70d7b7;
+}
+
+.daily-progress {
+    margin-top: 20px;
+}
+
+.summary-metrics {
+    margin-top: 8px;
+}
+
+.submit-task {
+    width: 100%;
+}
+
+.cell.today {
+    outline: 2px solid white;
+}
+
+@media(max-width:800px) {
+    .bottom {
+        display: block;
+    }
+
+    header {
+        height: auto;
+        padding: 15px 0;
+        flex-wrap: wrap;
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    nav button {
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    section, #hero {
+        padding: 17px;
+    }
+
+    #hero img {
+        opacity: .35;
+        max-width: none;
+        right: -130px;
+    }
+
+    #hero > div {
+        max-width: 100%;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .foot {
+        flex-wrap: wrap;
+    }
+
+    .task {
+        gap: 7px;
+        font-size: 14px;
+    }
+
+    .task small {
+        display: none;
+    }
+
+    .tag {
+        font-size: 10px;
+    }
+
+    .legend small {
+        font-size: 11px;
+    }
+
+    h2 {
+        font-size: 16px;
+    }
+}

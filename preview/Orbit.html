@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Orbit · Meu painel</title>
+        <link rel="stylesheet" href="./styles.css">
+        <script src="./app.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#b69aff" stroke-width="2.5">
+                    <circle cx="20" cy="20" r="12"/>
+                    <ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-35 20 20)"/>
+                    <circle cx="29" cy="7" r="3" fill="#d8caff"/>
+                </svg>Orbit
+            </div>
+            <nav></nav>
+            <button class="primary" id="openTask">＋ Nova tarefa</button>
+        </header>
+        <main>
+            <section id="hero">
+                <!-- Ilustração SVG incorporada para abertura offline. -->
+                <img alt="" src="./assets/illustration.svg">
+                <div>
+                    <div class="date">SÁBADO, 19 DE DEZEMBRO</div>
+                    <h1>Olá!</h1>
+                    <p id="message"></p>
+                    <div class="row daily-progress">
+                        <div id="track">
+                            <div id="bar"></div>
+                        </div>
+                        <b id="pct"></b>
+                    </div>
+                </div>
+            </section>
+            <section id="calendar">
+                <div class="row">
+                    <h2>Mapa de atividade</h2>
+                    <select id="year" aria-label="Ano">
+                        <option>2026</option>
+                        <option>2025</option>
+                        <option>2024</option>
+                    </select>
+                </div>
+                <div class="scroll">
+                    <div class="graph" id="grid"></div>
+                </div>
+                <div class="row foot">
+                    <small id="detail" aria-live="polite"></small>
+                    <div class="legend" id="legend"></div>
+                </div>
+            </section>
+            <div class="bottom" id="lower">
+                <section id="todo">
+                    <div class="row">
+                        <h2>Tarefas de hoje <small id="count"></small></h2>
+                        <button class="outline" id="filter">Só pendentes</button>
+                    </div>
+                    <div id="taskList"></div>
+                </section>
+                <section id="summary">
+                    <div class="row">
+                        <h2 id="titleYear"></h2>
+                        <small id="compare"></small>
+                    </div>
+                    <div id="stats" class="summary-metrics"></div>
+                </section>
+            </div>
+            <footer>
+                <small>Orbit · Demonstração interativa de 19/12/2026 · Dados fictícios nesta sessão</small>
+            </footer>
+        </main>
+        <dialog id="newTask">
+            <form id="form">
+                <div class="row">
+                    <h2>Nova tarefa de hoje</h2>
+                    <button type="button" id="closeTask" aria-label="Fechar">✕</button>
+                </div>
+                <label>Tarefa
+                    <input required id="taskName" type="text" maxlength="70" pattern=".*\S.*" placeholder="Ex. Ler 20 páginas">
+                </label>
+                <label>Projeto
+                    <select id="project">
+                        <option>Estudos</option>
+                        <option>Saúde</option>
+                        <option>Pessoal</option>
+                    </select>
+                </label>
+                <label>Horário
+                    <input type="time" id="hour">
+                </label>
+                <label>Tipo
+                    <select id="kind">
+                        <option>Planejada</option>
+                        <option>Bônus</option>
+                    </select>
+                </label>
+                <button class="primary submit-task">Adicionar tarefa</button>
+            </form>
+        </dialog>
+    </body>
+</html>
