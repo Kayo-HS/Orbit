@@ -1,0 +1,4 @@
+# Orbit • Protótipo visual
+Lume criou a interface e o perfil Iris. A agente Iris produziu o planeta vetorial incorporado ao HTML. A prévia isolada mantém o exercício TDD intacto e permite experimentar sem servidor. Dados simulados, data fixa e estado em memória. Não há integração com o domínio, SQLite ou QML.
+
+Em Chromium com conteúdo injetado pelo Playwright, o plano completo com extra ativou Golden Day, 2024 mostrou 366 células e uma nova tarefa apareceu em largura de 390 px. A abertura direta por file foi bloqueada pela política do navegador de teste. Perfil local ainda não ativado no Arch. O limite de edição do frontend é uma instrução de papel. A sandbox workspace-write permite escrita no workspace. Sem commit nem push. Para desfazer, retirar apenas os arquivos novos da prévia após autorização.

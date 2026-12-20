@@ -18,6 +18,7 @@ As regras A–F constam em BUSINESS_RULES.md. O SiteTarefas está inativo e vazi
 | Como o ArchRice recebe os dados? | [Contrato Quickshell](architecture/quickshell-integration.md) |
 | Qual é a próxima entrega? | [Roadmap e instrução para a Lume local](ROADMAP.md) |
 | Como planejar recorrências? | [Plano e execução 04.1.2](plans/fase-04-1-2-recorrencias.md) |
+| Como recuperar os créditos ao reabrir? | [Proposta SQLite](plans/fase-04-2-persistencia-local.md) |
 
 ## Registro de decisões
 

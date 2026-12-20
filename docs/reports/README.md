@@ -9,10 +9,16 @@ Ordem de execução, do mais antigo ao mais recente. O estado descreve o resulta
 | 04.0.1 | [Governança documental](fase-04-0-1-governanca.md) | Concluída em 19/12/2026 · revisão local, teste e links verificados |
 | 04.1.1 | [Contrato de progresso diário](fase-04-1-1-analise-contrato.md) | Análise concluída · contrato e matriz em avaliação antes do RED |
 | 04.1.1 | [Primeiro RED de T06](fase-04-1-1-red-t06.md) | 19/12/2026 · falha de comportamento confirmada na nuvem |
+| 04.1.1 | [Iris e referência visual](fase-04-1-1-iris-previa.md) · [Registro do pacote](previa-orbit.md) | Arquivos conferidos · reconhecimento na sessão pendente |
 | 04.1.1 | [Diagnóstico do primeiro fluxo](fase-04-1-1-diagnostico-fluxo.md) | 20/12/2026 · cinco pareceres recebidos · implementação pendente |
 | 04.1.1 | [Motor de progresso diário](fase-04-1-1-motor-progresso.md) | 20/12/2026 · domínio concluído em sete ciclos |
 | 04.1.2 | [Planejamento de recorrências](fase-04-1-2-planejamento.md) | 20/12/2026 · proposta aguardando aprovação |
 | 04.1.2 | [Motor de recorrências](fase-04-1-2-motor-recorrencias.md) | 20/12/2026 · domínio em memória e testes locais |
 | 04.1.3 | [Encerramento das recorrências](fase-04-1-3-encerramento.md) | 20/12/2026 · revisão e política temporal |
+| 04.1.4 | [Permissões locais](fase-04-1-4-perfis.md) | 20/12/2026 · cinco provas temporárias |
+| 04.2 | [Planejamento SQLite](fase-04-2-planejamento.md) | 20/12/2026 · implementação pendente de aprovação |
+| 04.1.5 | [Legibilidade e equivalência da prévia](fase-04-1-5-legibilidade.md) | 20/12/2026 · padrão permanente e validação Firefox |
+| 04.1.5 | [Modularização da prévia](fase-04-1-5-modularizacao.md) | 20/12/2026 · pasta offline e equivalência Firefox |
+| 04.2 | [Preparação da base SQLite](fase-04-2-preparacao.md) | 20/12/2026 · revisão local anterior à publicação |
 
 Use o [modelo de relatório](../templates/REPORT_TEMPLATE.md) e acrescente uma entrada por atividade. Para localizar o commit que introduziu um documento, use `git log --diff-filter=A -- docs/reports/nome-do-arquivo.md`.
