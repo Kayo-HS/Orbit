@@ -20,5 +20,7 @@ Ordem de execução, do mais antigo ao mais recente. O estado descreve o resulta
 | 04.1.5 | [Legibilidade e equivalência da prévia](fase-04-1-5-legibilidade.md) | 20/12/2026 · padrão permanente e validação Firefox |
 | 04.1.5 | [Modularização da prévia](fase-04-1-5-modularizacao.md) | 20/12/2026 · pasta offline e equivalência Firefox |
 | 04.2 | [Preparação da base SQLite](fase-04-2-preparacao.md) | 20/12/2026 · revisão local anterior à publicação |
+| 04.2 | [Primeira entrega SQLite](fase-04-2-execucao.md) | 20/12/2026 · reinício e crédito único em bases fictícias |
+| 04.2.1 | [Cobertura histórica](fase-04-2-1-cobertura.md) | 21/12/2026 · decisão D e motor real |
 
 Use o [modelo de relatório](../templates/REPORT_TEMPLATE.md) e acrescente uma entrada por atividade. Para localizar o commit que introduziu um documento, use `git log --diff-filter=A -- docs/reports/nome-do-arquivo.md`.
