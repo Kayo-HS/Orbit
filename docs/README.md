@@ -19,6 +19,7 @@ As regras A–F constam em BUSINESS_RULES.md. O SiteTarefas está inativo e vazi
 | Qual é a próxima entrega? | [Roadmap e instrução para a Lume local](ROADMAP.md) |
 | Como planejar recorrências? | [Plano e execução 04.1.2](plans/fase-04-1-2-recorrencias.md) |
 | Como recuperar os créditos ao reabrir? | [Proposta SQLite](plans/fase-04-2-persistencia-local.md) |
+| Como persistir metas semanais e correções? | [Plano 04.2.2](plans/fase-04-2-2-metas.md) · [API](plans/fase-04-2-2-api.md) · [Painel](plans/fase-04-2-2-painel.md) |
 
 ## Registro de decisões
 

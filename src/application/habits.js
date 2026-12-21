@@ -5,20 +5,31 @@ export function firstPlan({ id, start }) {
     return { rule, occurrence: dailyOccurrence(rule, start) };
 }
 
-export function nextSequence(occurrence, type) {
+export function nextSequence(occurrence, type, targetSequence) {
     if (!occurrence) throw new RangeError('Ocorrência inexistente');
+    if (type === 'correct') {
+        const target = occurrence.events.find(event => event.sequence === targetSequence);
+        if (target?.type !== 'complete') throw new RangeError('Conclusão inválida para correção');
+        if (occurrence.events.some(event => event.targetSequence === targetSequence)) {
+            throw new RangeError('Conclusão já corrigida');
+        }
+    }
     if (type === 'complete' && occurrence.isCompleted) throw new Error('Ocorrência já concluída');
     if (type === 'reopen' && !occurrence.isCompleted) throw new Error('Ocorrência já pendente');
     return occurrence.events.length + 1;
 }
 
 export function describeOccurrence(plan, events) {
-    const credited = events.some(event => event.type === 'complete' && event.day === plan.plannedDay);
+    const corrected = new Set(events.filter(event => event.type === 'correct')
+        .map(event => event.targetSequence));
+    const valid = events.filter(event => event.type !== 'correct' && !corrected.has(event.sequence));
+    const credited = plan.kind !== 'extra'
+        && valid.some(event => event.type === 'complete' && event.day === plan.plannedDay);
     return {
         ...plan,
         events,
         creditDay: credited ? plan.plannedDay : null,
-        isCompleted: events.at(-1)?.type === 'complete'
+        isCompleted: valid.at(-1)?.type === 'complete'
     };
 }
 
@@ -57,11 +68,16 @@ export function registration({ today, start = today, retroactive = false, confir
     return { today, requestedStart: start, effectiveStart, retroactive };
 }
 
-export function dailyOccurrence(rule, day) {
+export function dayInterval(day) {
+    validateDay(day);
     const next = new Date(day);
     next.setUTCDate(next.getUTCDate() + 1);
     const end = next.toISOString().slice(0, 10);
-    const { occurrences } = generateOccurrences(rule, { start: day, end });
+    return { start: day, end };
+}
+
+export function dailyOccurrence(rule, day) {
+    const { occurrences } = generateOccurrences(rule, dayInterval(day));
     if (occurrences.length !== 1) throw new Error('Previsão diária inconsistente');
     return occurrences[0];
 }
