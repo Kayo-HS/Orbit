@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Orbit · Meu painel</title>
+        <link rel="stylesheet" href="./style.css">
+        <link rel="stylesheet" href="./calendar.css">
+        <script defer src="./calendar.js"></script>
+        <script defer src="./app.js"></script>
+    </head>
+    <body id="orbit">
+        <nav aria-label="Navegação">
+            <button id="collapse" aria-label="Recolher ou expandir navegação">☰</button>
+            <button id="nav-home" aria-label="Painel">◉ <span>Painel</span></button>
+            <button id="nav-library" aria-label="Meus hábitos">✓ <span>Meus hábitos</span></button>
+            <button id="nav-calendar" aria-label="Calendário">▦ <span>Calendário</span></button>
+            <button id="nav-statistics" aria-label="Estatísticas">▥ <span>Estatísticas</span></button>
+            <button id="nav-settings" aria-label="Configurações">⚙ <span>Configurações</span></button>
+        </nav>
+        <header>
+            <strong class="logo">
+                <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <circle cx="22" cy="22" r="13"/>
+                    <ellipse cx="22" cy="22" rx="23" ry="7" transform="rotate(-35 22 22)"/>
+                    <circle cx="30" cy="7" r="3" fill="currentColor"/>
+                </svg>
+                Orbit
+            </strong>
+            <button class="primary" id="newHabit" disabled>+ Novo hábito</button>
+        </header>
+        <main>
+            <div class="toolbar">
+                <h1 id="pageTitle">Meu painel</h1>
+                <div class="row">
+                    <button id="today">Hoje</button>
+                    <input id="day" aria-label="Dia selecionado" type="date" required>
+                </div>
+            </div>
+            <div class="row">
+                <span id="notice" role="status"></span>
+                <button id="retry" hidden>Tentar novamente</button>
+            </div>
+            <section id="settings" hidden>
+                <label>Tema
+                    <select id="theme">
+                        <option value="auto">Automático</option>
+                        <option value="light">Claro</option>
+                        <option value="dark">Escuro</option>
+                    </select>
+                </label>
+                <button id="defaults">Restaurar padrões visuais</button>
+            </section>
+            <section id="library" hidden></section>
+            <section id="calendar" hidden></section>
+            <section id="statistics" hidden></section>
+            <div id="home">
+                <div id="dashboard" aria-busy="true">
+                    <section class="hero">
+                        <svg viewBox="0 0 360 220" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="violet" x2=".7" y2="1">
+                                    <stop stop-color="#ece3ff"/>
+                                    <stop offset=".45" stop-color="#9676f9"/>
+                                    <stop offset="1" stop-color="#36207d"/>
+                                </linearGradient>
+                            </defs>
+                            <g transform="rotate(-23 182 110)">
+                                <ellipse cx="182" cy="110" rx="160" ry="48" stroke="#bbacff" fill="none"/>
+                                <circle cx="182" cy="110" r="82" fill="url(#violet)"/>
+                                <path d="M22 110a160 48 0 0 0 320 0" fill="none" stroke="#e6dcff" stroke-width="3"/>
+                                <circle cx="288" cy="146" r="12" fill="#ffcca4"/>
+                                <circle cx="67" cy="35" r="6" fill="#bbaaff"/>
+                            </g>
+                        </svg>
+                        <p id="dateLabel"></p>
+                        <h2 id="status">Carregando…</h2>
+                        <p id="summary"></p>
+                        <progress hidden id="bar" aria-label="Progresso diário"></progress>
+                    </section>
+                    <div class="columns">
+                        <section>
+                            <div class="toolbar">
+                                <h2>Hábitos do dia</h2>
+                                <label>Organizar
+                                    <select id="order">
+                                        <option value="list">Lista única</option>
+                                        <option value="category">Categoria</option>
+                                        <option value="time">Horário</option>
+                                        <option value="manual">Manual</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div id="items"></div>
+                        </section>
+                        <section id="miniMap"></section>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <dialog id="editor" aria-labelledby="heading">
+            <form id="create">
+                <h2 id="heading"></h2>
+                <label>Nome
+                    <input id="title" required maxlength="100" autofocus>
+                </label>
+                <label class="row" id="editPlan" hidden>
+                    <input type="checkbox" id="changePlan">
+                    Alterar planejamento a partir de uma data futura
+                </label>
+                <fieldset id="planning">
+                    <label>Frequência
+                        <select id="frequency">
+                            <option value="daily">Diariamente</option>
+                            <option value="once">Uma vez</option>
+                            <option value="weekly">Dias da semana específicos</option>
+                            <option value="goal">X vezes por semana</option>
+                            <option value="interval">A cada N dias</option>
+                            <option value="monthly">Mensal</option>
+                        </select>
+                    </label>
+                    <div class="row">
+                        <label>Início
+                            <input id="start" type="date" required>
+                        </label>
+                        <label id="until">Fim opcional
+                            <input id="end" type="date">
+                        </label>
+                    </div>
+                    <fieldset id="weekly" class="row" hidden>
+                        <legend>Dias fixos</legend>
+                    </fieldset>
+                    <fieldset id="interval" hidden>
+                        <label>Intervalo em dias
+                            <input id="step" type="number" min="1" required>
+                        </label>
+                    </fieldset>
+                    <fieldset id="monthly" hidden>
+                        <label>Se o dia não existir no mês
+                            <select id="missing">
+                                <option value="skip">Pular o mês</option>
+                                <option value="last">Usar o último dia</option>
+                            </select>
+                        </label>
+                    </fieldset>
+                    <fieldset id="goal" hidden>
+                        <label>Sessões por semana
+                            <input id="quota" type="number" min="1" max="1000" required>
+                        </label>
+                        <label>Limite diário opcional
+                            <input id="dailyLimit" type="number" min="1">
+                        </label>
+                        <label>Primeira semana parcial
+                            <select id="firstWeek">
+                                <option value="immediate">Começar agora</option>
+                                <option value="next">Começar na próxima semana</option>
+                            </select>
+                        </label>
+                        <label>Sessões na primeira semana (opcional)
+                            <input id="initialQuota" type="number" min="1">
+                        </label>
+                        <div id="reservations"></div>
+                        <button id="reserve" type="button">+ Reservar uma vaga</button>
+                    </fieldset>
+                    <div id="past" hidden>
+                        <p>Por padrão, o hábito começa hoje.</p>
+                        <label class="row">
+                            <input id="retro" type="checkbox">
+                            <span id="warning"></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <details id="personal">
+                    <summary>Personalizar hábito</summary>
+                    <label>Categoria
+                        <input id="category" maxlength="50">
+                    </label>
+                    <label>Ícone
+                        <input id="icon" maxlength="8">
+                    </label>
+                    <label>Cor
+                        <input id="color" type="color">
+                    </label>
+                    <label>Horário de lembrete
+                        <input id="time" type="time" step="60">
+                    </label>
+                    <small>Exibido apenas no painel. Sem notificações em segundo plano.</small>
+                </details>
+                <p id="error" role="alert"></p>
+                <div class="row">
+                    <button type="button" id="cancel">Cancelar</button>
+                    <button class="primary" id="save">Salvar</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="removal" aria-labelledby="removeTitle">
+            <h2 id="removeTitle"></h2>
+            <p id="scope"></p>
+            <button class="primary" id="archive" autofocus>Arquivar</button>
+            <button id="cancelRemoval">Cancelar</button>
+            <details id="danger">
+                <summary>Excluir permanentemente</summary>
+                <p>Remove o hábito inteiro, sessões, reservas e histórico da base ativa e recalcula as estatísticas. Backups antigos podem guardar registros. Não garante apagamento físico.</p>
+                <label class="row">
+                    <input type="checkbox" id="confirmDelete">
+                    Entendo que não poderei desfazer esta exclusão
+                </label>
+                <button id="deleteHabit" disabled>Excluir permanentemente</button>
+            </details>
+        </dialog>
+        <dialog id="history" aria-labelledby="historyTitle">
+            <h2 id="historyTitle"></h2>
+            <div id="completions"></div>
+            <form method="dialog">
+                <button>Fechar</button>
+            </form>
+        </dialog>
+        <dialog id="choice" aria-labelledby="question">
+            <h2 id="question">Escolha uma sessão</h2>
+            <div id="options"></div>
+            <form method="dialog">
+                <button>Cancelar</button>
+            </form>
+        </dialog>
+    </body>
+</html>

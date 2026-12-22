@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { openStore } from '../../src/infrastructure/sqlite/repository.js';
+import { backupDatabase, restoreDatabase } from '../../src/infrastructure/sqlite/backup.js';
 
 function temporaryPath() {
     return join(mkdtempSync(join(tmpdir(), 'orbit-week-')), 'fiction.sqlite');
@@ -70,18 +71,21 @@ const occurrenceId = JSON.stringify(['read', 1, 'read', day]);
 const command = { key: 'done', occurrenceId, day, instant: day + 'T12:00:00.000Z' };
 const response = { occurrenceId, sequence: 1 };
 
-function populate(path) {
+function populate(path, schema = originalSchema) {
     const db = new DatabaseSync(path);
-    db.exec(originalSchema);
+    db.exec(schema);
     const rule = { id: 'read', start: day, version: 1, type: 'daily' };
     db.exec("INSERT INTO habits VALUES ('read', 'Ler')");
     db.prepare("INSERT INTO versions VALUES ('read', 1, ?, ?)").run(day, JSON.stringify(rule));
     db.prepare("INSERT INTO days VALUES (?, 'known')").run(day);
-    db.prepare("INSERT INTO occurrences VALUES (?, 'read', 1, ?)").run(occurrenceId, day);
+    db.prepare("INSERT INTO occurrences(id, habit_id, version, planned_day) VALUES (?, 'read', 1, ?)").run(occurrenceId, day);
     const request = { type: 'complete', occurrenceId, day, instant: command.instant };
     db.prepare("INSERT INTO operations VALUES (7, 'done', ?, ?)")
         .run(JSON.stringify(request), JSON.stringify(response));
-    db.prepare("INSERT INTO events VALUES (12, 7, ?, 1, 'complete', ?, ?)").run(occurrenceId, day, command.instant);
+    db.prepare(`
+        INSERT INTO events(id, revision, occurrence_id, sequence, type, effective_day, instant_utc)
+        VALUES (12, 7, ?, 1, 'complete', ?, ?)
+    `).run(occurrenceId, day, command.instant);
     db.close();
 }
 
@@ -96,10 +100,10 @@ function verify(path, version) {
     }
 }
 
-test('criação direta prepara uma base v2 íntegra', () => {
+test('criação direta prepara uma base v4 íntegra', () => {
     const path = temporaryPath();
     openStore(path).close();
-    verify(path, 2);
+    verify(path, 4);
 });
 
 test('v1 migra uma vez com crédito, identidade, revisão, resposta e sequência intactos', () => {
@@ -119,7 +123,7 @@ test('v1 migra uma vez com crédito, identidade, revisão, resposta e sequência
         } finally {
             store.close();
         }
-        verify(path, 2);
+        verify(path, 4);
         const audit = new DatabaseSync(path, { readOnly: true });
         assert.deepEqual(audit.prepare('SELECT id, revision FROM events').all().map(row => ({ ...row })),
             [{ id: 12, revision: 7 }]);
@@ -141,15 +145,89 @@ test('colisão durante migração preserva v1 e permite nova tentativa', () => {
     audit.exec('DROP TABLE events_v1');
     audit.close();
     openStore(path).close();
-    verify(path, 2);
+    verify(path, 4);
 });
 
 test('rejeita versão futura mesmo com identificação Orbit', () => {
     const path = temporaryPath();
     populate(path);
     const db = new DatabaseSync(path);
-    db.exec('PRAGMA user_version = 3');
+    db.exec('PRAGMA user_version = 5');
     db.close();
     assert.throws(() => openStore(path));
+    verify(path, 5);
+});
+
+const secondSchema = readFileSync(new URL('./schema-v2.sql', import.meta.url), 'utf8');
+
+for (const [version, schema] of [[1, originalSchema], [2, secondSchema]]) {
+    test(`restaurar v${version} migra somente a cópia de uso e preserva o crédito`, async () => {
+        const source = temporaryPath();
+        const backup = temporaryPath();
+        const restored = temporaryPath();
+        populate(source, schema);
+
+        await backupDatabase(source, backup);
+        await restoreDatabase(backup, restored);
+
+        verify(source, version);
+        verify(backup, version);
+        verify(restored, 4);
+        const store = openStore(restored);
+        try {
+            assert.deepEqual(store.complete(command), response);
+            const snapshot = store.snapshot(day);
+            assert.equal(snapshot.revision, 7);
+            assert.equal(snapshot.items[0].occurrenceId, occurrenceId);
+            assert.equal(snapshot.items[0].creditDay, day);
+            assert.equal(snapshot.totals.completed, 1);
+        } finally {
+            store.close();
+        }
+    });
+}
+
+test('v2 recebe geração persistente sem perder revisão e crédito', () => {
+    const path = temporaryPath();
+    populate(path, secondSchema);
+    verify(path, 2);
+    const store = openStore(path);
+    const snapshot = store.snapshot(day);
+    store.close();
+    assert.ok(snapshot.generation);
+    assert.equal(snapshot.revision, 7);
+    assert.equal(snapshot.items[0].creditDay, day);
+    const reader = openStore(path);
+    assert.deepEqual(reader.snapshot(day), snapshot);
+    reader.close();
+    verify(path, 4);
+});
+
+test('migração de v3 populada reverte uma colisão e conserva a geração ao tentar novamente', () => {
+    const path = temporaryPath();
+    populate(path, secondSchema);
+    const db = new DatabaseSync(path);
+    db.exec(`
+        CREATE TABLE lineage(singleton INTEGER PRIMARY KEY, generation TEXT NOT NULL) STRICT;
+        INSERT INTO lineage VALUES (1, 'test-v3');
+        PRAGMA user_version = 3;
+        CREATE TABLE retired_ids(dummy TEXT);
+    `);
+
+    assert.throws(() => openStore(path));
     verify(path, 3);
+    assert.equal(db.prepare("SELECT name FROM sqlite_schema WHERE name='habit_profiles'").get(), undefined);
+    db.exec('ALTER TABLE retired_ids RENAME TO collision');
+    db.close();
+
+    const store = openStore(path);
+    const snapshot = store.snapshot(day);
+    store.close();
+    verify(path, 4);
+    assert.equal(snapshot.generation, 'test-v3');
+    assert.equal(snapshot.revision, 7);
+    assert.equal(snapshot.items[0].creditDay, day);
+    const reader = openStore(path);
+    assert.deepEqual(reader.snapshot(day), snapshot);
+    reader.close();
 });

@@ -1,0 +1,136 @@
+#miniMap {
+    min-width: 0;
+}
+
+.map-tools, .map-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.map-tools {
+    margin-bottom: 1rem;
+}
+
+.map-tools h2 {
+    margin-right: auto;
+    font-size: 1.1rem;
+}
+
+.map-tools button {
+    font-size: 1.4rem;
+    padding: .1rem .8rem;
+}
+
+.map-tools input {
+    width: 7rem;
+}
+
+.map-summary {
+    margin-block: .75rem;
+    color: var(--muted);
+}
+
+.map-key {
+    margin-top: 1rem;
+    font-size: .8rem;
+    color: var(--muted);
+    column-gap: 1rem;
+}
+
+.map-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.map-key i {
+    height: .8rem;
+    width: .8rem;
+    border-radius: .25rem;
+}
+
+.year-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+}
+
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .3rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: .82rem;
+    max-width: 44rem;
+    margin-inline: auto;
+}
+
+.month-grid button {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0;
+    color: var(--text);
+    border-radius: .45rem;
+    border: 1px solid transparent;
+    font-size: inherit;
+}
+
+.month-grid.compact button {
+    min-height: 1.5rem;
+}
+
+.month-grid [aria-current=date] {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.month-grid button:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+[data-state=unknown] {
+    background: repeating-linear-gradient(135deg, transparent 0 4px, var(--border) 4px 6px);
+}
+
+.month-grid [data-state=future], .map-key [data-state=future] {
+    background: var(--surface);
+    border: 1px dashed var(--muted);
+}
+
+[data-state=rest] {
+    background: var(--border);
+}
+
+.month-grid [data-state=active_rest], .map-key [data-state=active_rest] {
+    color: #074139;
+    background: #8de2cd;
+}
+
+.month-grid [data-state=empty], .map-key [data-state=empty] {
+    background: #ebe6fa;
+    color: #362c52;
+}
+
+.month-grid [data-state=partial], .map-key [data-state=partial] {
+    background: color-mix(in srgb, #9371ef var(--amount), #eee9ff);
+    color: #170a30;
+}
+
+.month-grid [data-state=complete], .map-key [data-state=complete] {
+    background: #5a32c6;
+    color: white;
+}
+
+.month-grid [data-state=golden], .map-key [data-state=golden] {
+    background: #ffd45f;
+    color: #473101;
+}
+
+#calendar .month-grid button {
+    min-height: clamp(2.4rem, 6vw, 4.5rem);
+}
