@@ -1,5 +1,41 @@
 import { generateOccurrences } from '../domain/recurrence.js';
 
+export function profile(input, previous = {}) {
+    const values = { category: '', color: '#7650ce', icon: '●', time: '' };
+    for (const field of Object.keys(values)) {
+        const value = input[field] === undefined ? previous[field] ?? values[field] : input[field];
+        if (typeof value !== 'string') throw new TypeError(field);
+        values[field] = value.trim();
+    }
+    if (values.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.time)) throw new RangeError('time');
+    if (!/^#[a-f0-9]{6}$/i.test(values.color)) throw new RangeError('color');
+    return values;
+}
+
+export function planningRule(input, version = 1) {
+    requireText(input.id);
+    const { effectiveStart: start } = registration(input);
+    const options = input.rule === undefined ? { type: 'daily' } : input.rule;
+    const rule = { ...options, id: input.id, start, version };
+    if (rule.end !== undefined) {
+        validateDay(rule.end);
+        if (rule.end < start) throw new RangeError('Fim anterior à vigência');
+    }
+    planForDay(rule, start);
+    // Cada reserva pode pertencer a uma semana com cota e disponibilidade distintas.
+    for (const reservation of rule.reservations ?? []) {
+        if (rule.end && reservation.date > rule.end) throw new RangeError('Reserva fora da vigência');
+        planForDay(rule, reservation.date);
+    }
+    return rule;
+}
+
+export function planForDay(rule, day) {
+    const interval = dayInterval(day);
+    if (rule.end && day > rule.end) return { occurrences: [], slots: [] };
+    return generateOccurrences(rule, interval);
+}
+
 export function firstPlan({ id, start }) {
     const rule = { id, start, version: 1, type: 'daily' };
     return { rule, occurrence: dailyOccurrence(rule, start) };
@@ -19,10 +55,14 @@ export function nextSequence(occurrence, type, targetSequence) {
     return occurrence.events.length + 1;
 }
 
-export function describeOccurrence(plan, events) {
+export function validEvents(events) {
     const corrected = new Set(events.filter(event => event.type === 'correct')
         .map(event => event.targetSequence));
-    const valid = events.filter(event => event.type !== 'correct' && !corrected.has(event.sequence));
+    return events.filter(event => event.type !== 'correct' && !corrected.has(event.sequence));
+}
+
+export function describeOccurrence(plan, events) {
+    const valid = validEvents(events);
     const credited = plan.kind !== 'extra'
         && valid.some(event => event.type === 'complete' && event.day === plan.plannedDay);
     return {

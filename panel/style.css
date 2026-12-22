@@ -1,0 +1,395 @@
+:root {
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #21193f;
+    background: transparent;
+    accent-color: #653fde;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    max-width: 74rem;
+    margin: auto;
+    padding: 1.25rem clamp(1rem, 4vw, 3rem) 4rem;
+}
+
+header, .toolbar, .row, .logo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+header, .toolbar {
+    justify-content: space-between;
+}
+
+header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.logo {
+    font-size: 1.45rem;
+    color: var(--accent);
+    gap: .4rem;
+}
+
+button, input, select {
+    min-height: 2.75rem;
+    max-width: 100%;
+    font: inherit;
+    font-weight: 500;
+    background: var(--surface);
+    color: inherit;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    padding: .5rem .85rem;
+}
+
+button {
+    cursor: pointer;
+    color: var(--accent);
+}
+
+.primary {
+    background: #5836c9;
+    color: white;
+    border-color: transparent;
+}
+
+button:enabled:hover {
+    box-shadow: 0 0 0 2px #b4a5f8;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+button:disabled, [inert] button {
+    opacity: .62;
+    cursor: default;
+}
+
+h1, h2, p {
+    margin: 0;
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+#notice:not(:empty) {
+    margin-top: .75rem;
+}
+
+section, dialog {
+    min-width: 0;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    overflow-wrap: anywhere;
+}
+
+.hero {
+    margin: 1.5rem 0;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(115deg, #211942, #483487);
+    color: white;
+    overflow: hidden;
+    padding-right: 38%;
+    min-height: 14rem;
+}
+
+.hero svg {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 38%;
+    z-index: -1;
+}
+
+#status {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    margin: .75rem 0;
+    line-height: 1.2;
+}
+
+.golden {
+    color: #ffda79;
+}
+
+progress {
+    margin-top: 1rem;
+    width: 100%;
+    accent-color: #c9baff;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+article, #items > p {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+}
+
+article p, small, #items > p {
+    color: var(--muted);
+}
+
+article button {
+    margin: .75rem .5rem 0 0;
+}
+
+small {
+    display: block;
+}
+
+label {
+    font-weight: 600;
+}
+
+label.row {
+    flex-wrap: nowrap;
+    cursor: pointer;
+}
+
+input[type=checkbox] {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    min-height: 0;
+}
+
+dialog {
+    width: min(28rem, 94vw);
+}
+
+dialog::backdrop {
+    background: #17113588;
+}
+
+#create, #options, #create label:not(.row) {
+    display: grid;
+    gap: .75rem;
+}
+
+#options {
+    margin: 1rem 0;
+}
+
+#error {
+    color: var(--accent);
+}
+
+@media (max-width: 36rem) {
+    .hero {
+        min-height: 0;
+        padding-right: 1rem;
+    }
+
+    .hero svg {
+        display: none;
+    }
+
+    h1 {
+        font-size: 1.65rem;
+    }
+
+    .toolbar .row {
+        gap: .5rem;
+    }
+}
+
+body {
+    background-color: #f6f6fc;
+    --surface: white;
+    --text: #21193f;
+    --muted: #605b78;
+    --accent: #5031b9;
+    --border: #dcd9ef;
+    --rail: 13rem;
+    color: var(--text);
+    max-width: 86rem;
+    padding-left: calc(var(--rail) + 2rem);
+}
+
+body[data-theme=dark] {
+    color-scheme: dark;
+    --surface: #241e3a;
+    --text: #faf8ff;
+    --muted: #ccc5e2;
+    --accent: #c7b6ff;
+    --border: #524968;
+    background: #141124;
+}
+
+@media (prefers-color-scheme: dark) {
+    body[data-theme=auto] {
+        color-scheme: dark;
+        --surface: #241e3a;
+        --text: #faf8ff;
+        --muted: #ccc5e2;
+        --accent: #c7b6ff;
+        --border: #524968;
+        background: #141124;
+    }
+}
+
+
+nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1.2rem .75rem;
+    width: var(--rail);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 2;
+    overflow: auto;
+}
+
+nav button {
+    text-align: left;
+    border: none;
+}
+
+nav [aria-current=page] {
+    background: #5836c9;
+    color: white;
+}
+
+.compact {
+    --rail: 5rem;
+}
+
+.compact nav span {
+    display: none;
+}
+
+main > section {
+    margin-top: 1rem;
+}
+
+@media (max-width: 54rem) {
+    body {
+        padding: 1rem 1rem 6rem;
+    }
+
+    nav {
+        inset: auto 0 0;
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: .65rem .25rem;
+        border-top: 1px solid var(--border);
+    }
+
+    nav span, #collapse {
+        display: none;
+    }
+}
+
+fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+fieldset:not(.row), #personal[open], #removal[open] {
+    display: grid;
+    gap: 1rem;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 600;
+    padding: .65rem 0;
+}
+
+.card {
+    display: grid;
+    gap: .4rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+}
+
+.card strong {
+    display: block;
+    padding-left: .55rem;
+    border-left: .3rem solid var(--accent);
+}
+
+.card > button, .actions > button {
+    margin: 0;
+}
+
+.card > button {
+    font-size: 1.25rem;
+    padding: .35rem .65rem;
+}
+
+.actions summary {
+    list-style: none;
+    text-align: center;
+    min-width: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+}
+
+.actions button {
+    display: block;
+    width: 100%;
+}
+
+#library h2, #removal p, #danger label {
+    margin-block: 1rem;
+}
+
+#deleteHabit {
+    background: #a11c3a;
+    color: white;
+}
+
+#editor {
+    width: min(32rem, 94vw);
+}
+
+#editor label, #editor input, #editor select {
+    min-width: 0;
+}
+
+#reservations input[type=number] {
+    width: 5rem;
+}
+
+#planning .row {
+    gap: .6rem;
+}
+
+@media (max-width: 64rem) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}

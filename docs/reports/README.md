@@ -23,5 +23,10 @@ Ordem de execução, do mais antigo ao mais recente. O estado descreve o resulta
 | 04.2 | [Primeira entrega SQLite](fase-04-2-execucao.md) | 20/12/2026 · reinício e crédito único em bases fictícias |
 | 04.2.1 | [Cobertura histórica](fase-04-2-1-cobertura.md) | 21/12/2026 · decisão D e motor real |
 | 04.2.2 | [Metas semanais, migração e correções](fase-04-2-2-metas.md) | 21/12/2026 · 89 testes e planos de integração |
+| 04.2.2 | [Conferência da integração](fase-04-2-2-integracao.md) | 22/12/2026 · hashes remotos e 89 testes |
+| 04.2.3 | [Backup e restauração](fase-04-2-3-restauracao.md) | 22/12/2026 · restaurações isoladas v1 a v3 |
+| 04.3 | [Painel e HTTP local](fase-04-3-painel-http.md) | 22/12/2026 · 113 testes e Firefox |
+| 04.4 | [Painel conectado e controle dos hábitos](fase-04-4-painel.md) | 22/12/2026 · 145 testes, SQLite v4 e Firefox |
+| 04.4 | [Revisão das fases 04.2.3 a 04.4 para publicação](fase-04-4-revisao-publicacao.md) | 22/12/2026 · 145 testes em cada execução e conferência do escopo |
 
 Use o [modelo de relatório](../templates/REPORT_TEMPLATE.md) e acrescente uma entrada por atividade. Para localizar o commit que introduziu um documento, use `git log --diff-filter=A -- docs/reports/nome-do-arquivo.md`.
