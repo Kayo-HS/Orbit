@@ -130,7 +130,7 @@ async function main(args) {
     if (command === 'backup') return copy(config);
     if (command === '--version') {
         console.log('Orbit ' + config.version + ' experimental · ' + config.revision);
-        console.log('Orbit ferramentas 0.1.0-dev · alterações locais fora da tag');
+        console.log('Orbit ferramentas ' + (config.toolsVersion ?? 'sem versão registrada'));
         return;
     }
     if (['start', 'stop', 'restart', 'status', 'open'].includes(command)) {

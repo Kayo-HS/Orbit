@@ -16,7 +16,7 @@ function install() {
         XDG_DATA_HOME: join(home, 'dados privados'),
         PATH: '/usr/bin:/bin'
     };
-    execFileSync(process.execPath, ['scripts/install.mjs'], { env });
+    execFileSync(process.execPath, ['scripts/install.mjs', '4317', 'v0.1.0'], { env });
     const root = join(env.XDG_DATA_HOME, 'orbit');
     const launcher = join(home, '.local/bin/orbit');
     return {

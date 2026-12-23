@@ -4,7 +4,23 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyPanel } from '../scripts/install.mjs';
+import { resolveRelease, verifyPanel } from '../scripts/install.mjs';
+
+test('a versão nova exige tag anotada e pacote da mesma versão', () => {
+    const revision = 'a'.repeat(40);
+    const answers = new Map([
+        ['cat-file -t refs/tags/v0.2.0', 'tag'],
+        ['rev-parse refs/tags/v0.2.0^{commit}', revision],
+        ['show ' + revision + ':package.json', '{"version":"0.2.0"}']
+    ]);
+    const git = (...args) => answers.get(args.join(' '));
+
+    assert.equal(resolveRelease('v0.2.0', git), revision);
+    answers.set('show ' + revision + ':package.json', '{"version":"0.1.0"}');
+    assert.throws(() => resolveRelease('v0.2.0', git), /pacote/);
+    answers.set('cat-file -t refs/tags/v0.2.0', 'commit');
+    assert.throws(() => resolveRelease('v0.2.0', git), /anotada/);
+});
 
 test('verifica o painel completo e recusa seletor empacotado sem catálogo', () => {
     const incomplete = mkdtempSync(join(tmpdir(), 'orbit incompleto '));
@@ -24,7 +40,7 @@ function sandbox() {
         launcher: join(home, '.local/bin/orbit'),
         unit: join(config, 'systemd/user/orbit.service'),
         install() {
-            return spawnSync(process.execPath, ['scripts/install.mjs', '4391'], {
+            return spawnSync(process.execPath, ['scripts/install.mjs', '4391', 'v0.1.0'], {
                 env: { HOME: home, XDG_DATA_HOME: data, XDG_CONFIG_HOME: config },
                 encoding: 'utf8'
             });
@@ -49,7 +65,9 @@ test('instala a revisão experimental com caminhos especiais sem criar banco nem
     assert.ok(existsSync(join(manifest.appDir, 'src/server.js')));
     assert.ok(!existsSync(join(manifest.appDir, '.git')));
     assert.ok(!existsSync(join(user.root, 'orbit.sqlite')));
-    assert.equal(spawnSync(user.launcher, ['--version']).status, 0);
+    const version = spawnSync(user.launcher, ['--version'], { encoding: 'utf8' });
+    assert.equal(version.status, 0);
+    assert.match(version.stdout, /Orbit 0\.1\.0 experimental.*ferramentas 0\.2\.0/s);
     const original = readFileSync(user.launcher);
     assert.notEqual(user.install().status, 0);
     assert.deepEqual(readFileSync(user.launcher), original);

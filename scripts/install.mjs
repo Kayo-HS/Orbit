@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import 'node:sqlite';
+import metadata from '../package.json' with { type: 'json' };
 
-const tag = 'v0.1.0';
-const revision = '62dc5554ef0996651c95be8ed9366c3432c61a53';
+const currentTag = 'v' + metadata.version;
+const legacyRevision = '62dc5554ef0996651c95be8ed9366c3432c61a53';
 const repository = join(import.meta.dirname, '..');
 
 function installationPaths() {
@@ -23,18 +24,29 @@ function installationPaths() {
     return { dataDir, unitPath, launcher };
 }
 
-function runtimeArchive() {
-    function git(...args) {
-        return execFileSync('/usr/bin/git', ['--no-replace-objects', ...args], { cwd: repository });
+function runGit(...args) {
+    return execFileSync('/usr/bin/git', ['--no-replace-objects', ...args], { cwd: repository });
+}
+
+export function resolveRelease(tag, git) {
+    if (tag !== 'v0.1.0' && tag !== currentTag) {
+        throw new Error('Versão desconhecida.');
     }
-    // A tag é local. Clones do PR recebem o commit pelo histórico da main.
-    if (git('tag', '--list', tag).length) {
-        const target = git('rev-parse', 'refs/tags/' + tag + '^{commit}').toString().trim();
-        if (target !== revision) {
-            throw new Error('A tag diverge da revisão experimental aprovada.');
-        }
+    const ref = 'refs/tags/' + tag;
+    // O primeiro marco foi local. O commit também está no histórico da main.
+    if (tag === 'v0.1.0' && !git('tag', '--list', tag).length) return legacyRevision;
+    if (git('cat-file', '-t', ref).toString().trim() !== 'tag') {
+        throw new Error('É necessária uma tag anotada.');
     }
-    return git('archive', revision, 'src', 'panel', 'package.json');
+    const revision = git('rev-parse', ref + '^{commit}').toString().trim();
+    if (tag === 'v0.1.0' && revision !== legacyRevision) {
+        throw new Error('A tag diverge da revisão experimental aprovada.');
+    }
+    const release = JSON.parse(git('show', revision + ':package.json'));
+    if ('v' + release.version !== tag) {
+        throw new Error('A versão do pacote diverge da tag.');
+    }
+    return revision;
 }
 
 // Cada revisão leva seu próprio painel. O marco anterior ao seletor não usa Lucide.
@@ -80,18 +92,20 @@ function service({ appDir, dataDir, port }) {
     ].join('\n');
 }
 
-function install(portText = '4317') {
+function install(portText = '4317', tag = currentTag) {
     process.umask(0o077);
     const port = Number(portText);
-    if (process.argv.length > 3 || !/^\d+$/.test(portText) || port < 1 || port > 65535) {
-        throw new Error('Uso: node scripts/install.mjs [porta de 1 a 65535]');
+    if (process.argv.length > 4 || !/^\d+$/.test(portText) || port < 1 || port > 65535) {
+        throw new Error('Uso: node scripts/install.mjs [porta de 1 a 65535] [versão com v]');
     }
     const { dataDir, unitPath, launcher } = installationPaths();
     const appDir = join(dataDir, 'releases', tag);
     const tools = join(dataDir, 'tools');
     const cli = join(tools, 'cli.mjs');
-    const manifest = { revision, version: tag.slice(1), port, dataDir, appDir, unitPath };
-    const archive = runtimeArchive();
+    const revision = resolveRelease(tag, runGit);
+    const toolsVersion = metadata.version;
+    const manifest = { revision, version: tag.slice(1), toolsVersion, port, dataDir, appDir, unitPath };
+    const archive = runGit('archive', revision, 'src', 'panel', 'package.json');
     const controller = readFileSync(join(import.meta.dirname, 'cli.mjs'));
 
     for (const file of [dataDir, launcher, unitPath]) {
@@ -120,7 +134,7 @@ function install(portText = '4317') {
 
 if (import.meta.main) {
     try {
-        install(process.argv[2]);
+        install(process.argv[2], process.argv[3]);
     } catch (error) {
         console.error(error.message);
         process.exitCode = 1;
