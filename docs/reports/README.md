@@ -28,5 +28,11 @@ Ordem de execução, do mais antigo ao mais recente. O estado descreve o resulta
 | 04.3 | [Painel e HTTP local](fase-04-3-painel-http.md) | 22/12/2026 · 113 testes e Firefox |
 | 04.4 | [Painel conectado e controle dos hábitos](fase-04-4-painel.md) | 22/12/2026 · 145 testes, SQLite v4 e Firefox |
 | 04.4 | [Revisão das fases 04.2.3 a 04.4 para publicação](fase-04-4-revisao-publicacao.md) | 22/12/2026 · 145 testes em cada execução e conferência do escopo |
+| 05.1 | [Marco experimental](fase-05-1-marco.md) | 22/12/2026 · tag local e 145 testes |
+| 05.2 | [Instalação pessoal](fase-05-2-instalacao.md) | 22/12/2026 · serviço manual e recuperação isolada |
+| 05.3 | [Refinamento visual](fase-05-3-painel.md) | 22/12/2026 · Firefox e 60 capturas |
+| 06.1 | [Integração do painel](fase-06-1-integracao.md) | 22/12/2026 · mapa anual, ícones e preferências |
+| 06.2 | [Validação comparativa](fase-06-2-validacao.md) | 22/12/2026 · 163 testes e 29 capturas |
+| 06.1 | [Versionamento das fases 05 e 06](fase-06-1-versionamento.md) | 23/12/2026 · identidade oficial e 168 testes |
 
 Use o [modelo de relatório](../templates/REPORT_TEMPLATE.md) e acrescente uma entrada por atividade. Para localizar o commit que introduziu um documento, use `git log --diff-filter=A -- docs/reports/nome-do-arquivo.md`.
