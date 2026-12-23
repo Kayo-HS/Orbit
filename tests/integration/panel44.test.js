@@ -56,6 +56,22 @@ function change(key, expectedRevision) {
     return { id: creation.id, key, today, expectedRevision };
 }
 
+test('edição isolada do ícone Unicode persiste sem alterar o plano após reabrir o banco', async t => {
+    const app = await connect(t);
+    const created = await app.post('habits', creation);
+    const before = await app.get();
+    const icon = '👩🏽‍💻';
+
+    await app.post('edit', { ...change('icon-only', created.revision), icon });
+    await app.close();
+    const reopened = await connect(t, app.path);
+    const after = await reopened.get();
+
+    assert.equal(after.habits[0].icon, icon);
+    assert.equal(after.habits[0].title, creation.title);
+    assert.deepEqual(after.totals, before.totals);
+});
+
 test('Ahhh exige confirmação, geração e revisão atuais antes da exclusão', async t => {
     const { get, post } = await connect(t);
     const created = await post('habits', creation);

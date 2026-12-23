@@ -17,6 +17,25 @@ function partial(day, planned) {
     };
 }
 
+test('a grade anual alinha domingos e inclui a coluna 54 de 2028', () => {
+    const { annualPosition, nextIndex } = calendar();
+    const first = annualPosition('2026-01-01');
+    assert.equal(first.row, 5);
+    assert.equal(first.column, 1);
+    assert.equal(annualPosition('2026-12-31').column, 53);
+    assert.equal(annualPosition('2028-02-29').row, 3);
+    assert.equal(annualPosition('2028-12-31').column, 54);
+    assert.equal(nextIndex('ArrowRight', 58, 366, true), 65);
+    assert.equal(nextIndex('ArrowUp', 58, 366, true), 57);
+});
+
+test('navegação mensal respeita os limites do seletor anual', () => {
+    const { adjacentMonth } = calendar();
+    assert.equal(adjacentMonth(9998, 12, 1), null);
+    assert.equal(adjacentMonth(1000, 1, -1), null);
+    assert.equal(adjacentMonth(2028, 1, -1).toISOString().slice(0, 10), '2027-12-01');
+});
+
 test('Setas avançam por dia ou semana sem sair do calendário disponível', () => {
     const { nextIndex } = calendar();
     assert.equal(nextIndex('ArrowRight', 58, 366), 59);

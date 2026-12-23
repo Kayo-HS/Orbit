@@ -3,6 +3,7 @@ import { lstatSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import lucide from '../panel/assets/lucide/catalog.json' with { type: 'json' };
 import { localToday, readDay, readYear } from './application/day.js';
 import { openStore } from './infrastructure/sqlite/repository.js';
 import { checkDay, readInput, RequestError } from './httpInput.js';
@@ -12,10 +13,24 @@ const receiveTimeout = 5000;
 const assets = new Map([
     ['/', { name: 'index.html', media: 'text/html' }],
     ['/app.js', { name: 'app.js', media: 'text/javascript' }],
+    ['/icons.js', { name: 'icons.js', media: 'text/javascript' }],
+    ['/icons.css', { name: 'icons.css', media: 'text/css' }],
+    ['/preferences.js', { name: 'preferences.js', media: 'text/javascript' }],
+    ['/preferences.css', { name: 'preferences.css', media: 'text/css' }],
+    ['/assets/lucide/catalog.json', { name: 'assets/lucide/catalog.json', media: 'application/json' }],
+    ['/assets/lucide/LICENSE', { name: 'assets/lucide/LICENSE', media: 'text/plain' }],
     ['/calendar.js', { name: 'calendar.js', media: 'text/javascript' }],
     ['/calendar.css', { name: 'calendar.css', media: 'text/css' }],
     ['/style.css', { name: 'style.css', media: 'text/css' }]
 ]);
+
+// Se o catálogo local estiver inválido, não exponha caminhos fora da biblioteca.
+for (const id of Object.keys(lucide)) {
+    if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Identificador Lucide inválido.');
+    const name = 'assets/lucide/' + id + '.svg';
+    assets.set('/' + name, { name, media: 'image/svg+xml' });
+}
+
 const commands = new Map([
     ['/api/habits', 'createHabit'],
     ['/api/archive', 'archive'],

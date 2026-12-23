@@ -36,7 +36,13 @@ As regras A–F constam em BUSINESS_RULES.md. O SiteTarefas está inativo e vazi
 - [ADR-009 · Resumo para Quickshell](decisions/ADR-009.md) — Aprovada
 - [ADR-010 · Identidade independente](decisions/ADR-010.md) — Aprovada
 - [ADR-011 · API local com node:http](decisions/ADR-011.md) — Aprovada
+- [ADR-015 · Instalação experimental por usuário](decisions/ADR-015.md) — Aprovada
+- [Plano da fase 05](plans/fase-05-instalacao-painel.md) · [Relatórios](reports/README.md)
+- [ADR-016 · Painel conectado e preferências visuais](decisions/ADR-016.md) — Aprovada
+- [Plano da fase 06](plans/fase-06-painel.md) · [Comparação visual](reports/fase-06-2-validacao.md)
+
+- [Plano de versionamento das fases 05 e 06](plans/fase-06-1-versionamento.md) · [Relatório](reports/fase-06-1-versionamento.md)
 
 ## Uso local
 
-O ZIP contém apenas docs/. Extraia em uma pasta temporária e compare com qualquer documentação existente antes de copiar para a raiz do projeto. Preserve relatórios anteriores e o AGENTS.md local. Os exemplos são fictícios. Nenhuma implementação, migração ou publicação acompanha esta edição.
+Consulte o [guia de instalação e testes](../README.md). A instalação pessoal e a avaliação visual usam bancos e origens separados.
