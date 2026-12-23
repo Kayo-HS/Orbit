@@ -6,35 +6,38 @@
         <title>Orbit · Meu painel</title>
         <link rel="stylesheet" href="./style.css">
         <link rel="stylesheet" href="./calendar.css">
+        <link rel="stylesheet" href="./icons.css">
+        <link rel="stylesheet" href="./preferences.css">
+        <script defer src="./preferences.js"></script>
+        <script defer src="./icons.js"></script>
         <script defer src="./calendar.js"></script>
         <script defer src="./app.js"></script>
     </head>
     <body id="orbit">
-        <nav aria-label="Navegação">
-            <button id="collapse" aria-label="Recolher ou expandir navegação">☰</button>
-            <button id="nav-home" aria-label="Painel">◉ <span>Painel</span></button>
-            <button id="nav-library" aria-label="Meus hábitos">✓ <span>Meus hábitos</span></button>
-            <button id="nav-calendar" aria-label="Calendário">▦ <span>Calendário</span></button>
-            <button id="nav-statistics" aria-label="Estatísticas">▥ <span>Estatísticas</span></button>
-            <button id="nav-settings" aria-label="Configurações">⚙ <span>Configurações</span></button>
-        </nav>
         <header>
-            <strong class="logo">
-                <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <circle cx="22" cy="22" r="13"/>
-                    <ellipse cx="22" cy="22" rx="23" ry="7" transform="rotate(-35 22 22)"/>
-                    <circle cx="30" cy="7" r="3" fill="currentColor"/>
-                </svg>
-                Orbit
-            </strong>
-            <button class="primary" id="newHabit" disabled>+ Novo hábito</button>
+            <strong class="logo"><span aria-hidden="true">🪐</span> Orbit</strong>
+            <nav aria-label="Navegação">
+                <button id="collapse" aria-label="Recolher ou expandir navegação">☰</button>
+                <button id="nav-home" aria-label="Painel">◉ <span>Painel</span></button>
+                <button id="nav-library" aria-label="Meus hábitos">✓ <span>Meus hábitos</span></button>
+                <button id="nav-calendar" aria-label="Calendário">▦ <span>Calendário</span></button>
+                <button id="nav-statistics" aria-label="Estatísticas">▥ <span>Estatísticas</span></button>
+                <button id="nav-settings" aria-label="Configurações">⚙ <span>Configurações</span></button>
+            </nav>
+            <div class="row">
+                <select id="palette" aria-label="Paleta">
+                    <option value="mint">Grafite e menta</option>
+                    <option value="violet">Violeta suave</option>
+                </select>
+                <button class="primary" id="newHabit" disabled>+ Novo hábito</button>
+            </div>
         </header>
         <main>
             <div class="toolbar">
                 <h1 id="pageTitle">Meu painel</h1>
                 <div class="row">
                     <button id="today">Hoje</button>
-                    <input id="day" aria-label="Dia selecionado" type="date" required>
+                    <input id="day" aria-label="Dia selecionado" type="date" min="1000-01-01" max="9998-12-31" required>
                 </div>
             </div>
             <div class="row">
@@ -49,6 +52,7 @@
                         <option value="dark">Escuro</option>
                     </select>
                 </label>
+                <div id="preferences"></div>
                 <button id="defaults">Restaurar padrões visuais</button>
             </section>
             <section id="library" hidden></section>
@@ -56,23 +60,8 @@
             <section id="statistics" hidden></section>
             <div id="home">
                 <div id="dashboard" aria-busy="true">
+                    <section id="yearMap" aria-label="Atividade anual"></section>
                     <section class="hero">
-                        <svg viewBox="0 0 360 220" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="violet" x2=".7" y2="1">
-                                    <stop stop-color="#ece3ff"/>
-                                    <stop offset=".45" stop-color="#9676f9"/>
-                                    <stop offset="1" stop-color="#36207d"/>
-                                </linearGradient>
-                            </defs>
-                            <g transform="rotate(-23 182 110)">
-                                <ellipse cx="182" cy="110" rx="160" ry="48" stroke="#bbacff" fill="none"/>
-                                <circle cx="182" cy="110" r="82" fill="url(#violet)"/>
-                                <path d="M22 110a160 48 0 0 0 320 0" fill="none" stroke="#e6dcff" stroke-width="3"/>
-                                <circle cx="288" cy="146" r="12" fill="#ffcca4"/>
-                                <circle cx="67" cy="35" r="6" fill="#bbaaff"/>
-                            </g>
-                        </svg>
                         <p id="dateLabel"></p>
                         <h2 id="status">Carregando…</h2>
                         <p id="summary"></p>
@@ -119,7 +108,7 @@
                             <option value="monthly">Mensal</option>
                         </select>
                     </label>
-                    <div class="row">
+                    <div class="field-grid">
                         <label>Início
                             <input id="start" type="date" required>
                         </label>
@@ -172,18 +161,24 @@
                 </fieldset>
                 <details id="personal">
                     <summary>Personalizar hábito</summary>
-                    <label>Categoria
-                        <input id="category" maxlength="50">
-                    </label>
-                    <label>Ícone
-                        <input id="icon" maxlength="8">
-                    </label>
-                    <label>Cor
-                        <input id="color" type="color">
-                    </label>
-                    <label>Horário de lembrete
-                        <input id="time" type="time" step="60">
-                    </label>
+                    <div class="field-grid">
+                        <label>Categoria
+                            <input id="category" maxlength="50">
+                        </label>
+                        <div class="icon-field">
+                            <input id="icon" type="hidden">
+                            <button type="button" id="pickIcon" aria-haspopup="dialog">
+                                <span id="iconPreview" aria-hidden="true"></span>
+                                Escolher ícone
+                            </button>
+                        </div>
+                        <label>Cor
+                            <input id="color" type="color">
+                        </label>
+                        <label>Horário de lembrete
+                            <input id="time" type="time" step="60">
+                        </label>
+                    </div>
                     <small>Exibido apenas no painel. Sem notificações em segundo plano.</small>
                 </details>
                 <p id="error" role="alert"></p>
@@ -221,6 +216,32 @@
             <form method="dialog">
                 <button>Cancelar</button>
             </form>
+        </dialog>
+        <dialog id="picker" aria-labelledby="pickerTitle">
+            <div class="toolbar">
+                <h2 id="pickerTitle">Escolher ícone</h2>
+                <button id="closePicker">Fechar</button>
+            </div>
+            <label>Buscar ícone
+                <input id="iconSearch" type="search" placeholder="Ex. leitura ou água" autofocus>
+            </label>
+            <label>Categoria
+                <select id="iconCategory">
+                    <option value="">Todas</option>
+                    <option>Estudos</option>
+                    <option>Saúde</option>
+                    <option>Rotina</option>
+                    <option>Lazer</option>
+                </select>
+            </label>
+            <form id="customIcon">
+                <label>Ícone personalizado
+                    <input id="symbol" maxlength="64" placeholder="Digite ou cole um símbolo" required>
+                </label>
+                <button>Usar</button>
+            </form>
+            <small id="iconNotice" role="status"></small>
+            <div id="icons"></div>
         </dialog>
     </body>
 </html>

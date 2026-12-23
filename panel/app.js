@@ -8,7 +8,7 @@ const notice = byId('notice');
 const retry = byId('retry');
 const retired = new Set();
 const states = {
-    unknown: 'Cobertura desconhecida',
+    unknown: 'Sem dados suficientes',
     rest: 'Descanso',
     active_rest: 'Descanso ativo',
     future: 'Previsão',
@@ -33,6 +33,10 @@ try {
 }
 
 function applyVisual() {
+    if (window.OrbitPreferences) {
+        visual = window.OrbitPreferences.normalize(visual);
+        window.OrbitPreferences.apply(visual);
+    }
     byId('order').value = visual.order ?? 'list';
     byId('theme').value = visual.theme ?? 'auto';
     byId('orbit').setAttribute('data-theme', byId('theme').value);
@@ -68,7 +72,14 @@ function navigate(page, refresh = true) {
         byId('nav-' + id).setAttribute('aria-current', page === id ? 'page' : 'false');
     }
     byId('pageTitle').textContent = pages[page];
-    if (refresh && current) window.orbitCalendar?.(current, view, selectDay);
+    if (refresh && current) refreshCalendar(current);
+}
+
+function refreshCalendar(data) {
+    window.orbitCalendar?.(data, view, selectDay, visual.map, mode => {
+        visual.map = mode;
+        applyVisual();
+    });
 }
 
 let current;
@@ -105,12 +116,13 @@ function eventData() {
     return { day: current.day, instant: new Date().toISOString() };
 }
 
-function itemRow(item, caption, future) {
+function itemRow(item, caption, future, simple) {
     const label = element('label');
     label.className = 'row';
     const check = element('input');
     check.type = 'checkbox';
     check.checked = item.isCompleted;
+    check.value = item.occurrenceId;
     check.disabled = future;
     check.addEventListener('change', () => {
         check.checked = item.isCompleted;
@@ -118,9 +130,10 @@ function itemRow(item, caption, future) {
             ...eventData(), occurrenceId: item.occurrenceId
         });
     });
-    check.setAttribute('aria-label', item.title + ' · ' + caption);
     if (!item.isCompleted && item.creditDay) caption += ' · Crédito mantido';
-    label.append(check, element('span', caption));
+    check.setAttribute('aria-label', item.title + ' · ' + caption);
+    const text = simple ? item.title : caption;
+    label.append(check, element('span', text));
     return label;
 }
 
@@ -151,6 +164,17 @@ function showHistory(habit) {
 function card(habit, items = [], goal, future = false) {
     const row = element('article');
     row.className = 'card';
+    row.setAttribute('data-habit', habit.id);
+    row.classList.toggle('task', true);
+    const simple = !goal && items.length === 1 && items[0].kind === 'daily';
+    const icon = button('', () => {
+        const target = identity(habit);
+        window.OrbitIcons.pick(habit.icon, value => submit('edit', { ...target, icon: value }));
+    });
+    icon.className = 'habit-icon';
+    icon.setAttribute('aria-label', 'Trocar ícone de ' + habit.title);
+    if (habit.color) icon.style.borderColor = habit.color;
+    window.OrbitIcons?.paint(icon, habit.icon);
     const title = element('strong', habit.title);
     if (habit.color) title.style.borderColor = habit.color;
     const slots = goal?.slots ?? [];
@@ -159,11 +183,12 @@ function card(habit, items = [], goal, future = false) {
         title.textContent += ' · ' + done + ' de ' + slots.length + ' sessões';
     }
     const content = element('div');
-    content.append(title);
-    const tags = [habit.icon !== '●' && habit.icon, habit.category, habit.time, habit.archived && 'Arquivado'];
+    content.className = simple ? 'task-content simple' : 'task-content';
+    if (!simple) content.append(title);
+    const tags = [habit.category, habit.time, habit.archived && 'Arquivado'];
+    if (simple && !items[0].isCompleted && items[0].creditDay) tags.push('Crédito mantido');
     const caption = tags.filter(Boolean).join(' · ');
-    if (caption) content.append(element('small', caption));
-    row.append(content);
+    row.append(content, icon);
     if (goal) {
         const details = element('details');
         details.append(element('summary', 'Vagas da semana'));
@@ -178,8 +203,9 @@ function card(habit, items = [], goal, future = false) {
         let caption = item.isCompleted ? 'Concluído' : 'Pendente';
         if (slot) caption = 'Vaga ' + slot.position;
         if (item.kind === 'extra') caption = 'Sessão extra';
-        content.append(itemRow(item, caption, future));
+        content.append(itemRow(item, caption, future, simple));
     }
+    if (caption) content.append(element('small', caption));
     if (slots.length) {
         const trigger = button('Registrar sessão', () => perform(goal, { kind: 'select' }, trigger));
         trigger.disabled = future;
@@ -198,35 +224,73 @@ function card(habit, items = [], goal, future = false) {
     return row;
 }
 
-function place(ids, source, destination) {
+function place(order, source, destination) {
+    const { ids, manual } = order;
     const next = [...ids];
     const from = ids.indexOf(source);
     const to = ids.indexOf(destination);
     if (from < 0 || to < 0) return;
     next.splice(from, 1);
     next.splice(to, 0, source);
-    const remaining = (visual.ids ?? []).filter(id => !ids.includes(id));
-    visual.ids = [...next, ...remaining];
+    // Só as posições do grupo arrastado mudam na ordem manual.
+    const positions = new Set(ids);
+    let cursor = 0;
+    const updated = manual.map(id => positions.has(id) ? next[cursor++] : id);
+    const remaining = (visual.ids ?? []).filter(id => !manual.includes(id));
+    visual.ids = [...updated, ...remaining];
     applyVisual();
     renderCards(current);
-    byId('items').children[to].focus();
+    const moved = Array.from(byId('items').querySelectorAll?.('article') ?? [])
+        .find(row => row.dataset.habit === source);
+    moved?.focus();
 }
 
-function reorder(row, ids, habit, index) {
+function reorder(row, order, habit) {
+    const index = order.ids.indexOf(habit.id);
     row.draggable = true;
     row.tabIndex = -1;
     row.addEventListener('dragstart', event => event.dataTransfer.setData('text/plain', habit.id));
     row.addEventListener('dragover', event => event.preventDefault());
     row.addEventListener('drop', event => {
         event.preventDefault();
-        place(ids, event.dataTransfer.getData('text/plain'), habit.id);
+        place(order, event.dataTransfer.getData('text/plain'), habit.id);
     });
     for (const delta of [-1, 1]) {
         const action = delta < 0 ? 'Subir' : 'Descer';
-        const move = button(action, () => place(ids, habit.id, ids[index + delta]));
-        move.disabled = !ids[index + delta];
+        const neighbor = order.ids[index + delta];
+        const move = button(action, () => place(order, habit.id, neighbor));
+        move.disabled = !neighbor;
         move.setAttribute('aria-label', action + ' ' + habit.title);
         row.children[0].append(move);
+    }
+}
+
+function organize(entries, mode) {
+    if (mode !== 'final' && mode !== 'grupo') return { list: entries, group: [] };
+    const pending = [];
+    const completed = [];
+    for (const entry of entries) {
+        const slots = entry.goal?.slots ?? [];
+        const tasks = [...entry.items, ...slots];
+        const done = tasks.length > 0 && tasks.every(task => task.isCompleted);
+        if (done) completed.push(entry);
+        else pending.push(entry);
+    }
+    if (mode === 'final') return { list: pending.concat(completed), group: [] };
+    return { list: pending, group: completed };
+}
+
+function appendEntries(container, entries, manual, group, future) {
+    const order = { manual, ids: entries.map(entry => entry.habit.id) };
+    let previous;
+    for (const { habit, items, goal } of entries) {
+        if (group && group(habit) !== previous) {
+            previous = group(habit);
+            container.append(element('h3', previous));
+        }
+        const row = card(habit, items, goal, future);
+        if (visual.order === 'manual') reorder(row, order, habit);
+        container.append(row);
     }
 }
 
@@ -256,16 +320,26 @@ function renderCards(data) {
     const group = habit => habit[order] || (order === 'category' ? 'Sem categoria' : 'Sem horário');
     if (grouped) entries.sort((a, b) => group(a.habit).localeCompare(group(b.habit), 'pt-BR'));
     const ids = entries.map(entry => entry.habit.id);
-    let previous;
-    entries.forEach(({ habit, items, goal }, index) => {
-        if (grouped && group(habit) !== previous) {
-            previous = group(habit);
-            list.append(element('h3', previous));
-        }
-        const row = card(habit, items, goal, data.status === 'future');
-        if (order === 'manual') reorder(row, ids, habit, index);
-        list.append(row);
-    });
+    const separate = order === 'manual' && visual.completed === 'final';
+    const organized = organize(entries, separate ? 'grupo' : visual.completed);
+    const heading = grouped ? group : null;
+    const future = data.status === 'future';
+    appendEntries(list, organized.list, ids, heading, future);
+    if (separate) {
+        appendEntries(list, organized.group, ids, heading, future);
+    } else if (organized.group.length) {
+        const completed = element('details');
+        completed.className = 'completed';
+        completed.open = visual.groupOpen !== false;
+        completed.addEventListener('toggle', () => {
+            if (!completed.isConnected) return;
+            visual.groupOpen = completed.open;
+            applyVisual();
+        });
+        completed.append(element('summary', 'Concluídos (' + organized.group.length + ')'));
+        appendEntries(completed, organized.group, ids, heading, future);
+        list.append(completed);
+    }
     if (!entries.length) list.append(element('p', 'Nenhum hábito registrado neste dia.'));
 }
 
@@ -323,7 +397,7 @@ function render(data) {
     renderCards(data);
     renderLibrary(data.habits);
     byId('dashboard').hidden = false;
-    window.orbitCalendar?.(data, view, selectDay);
+    refreshCalendar(data);
 }
 
 function lock(busy, blocked = busy) {
@@ -436,11 +510,20 @@ async function send() {
         revision = Math.max(revision, data.revision);
         saved = true;
         await load('Salvo.');
+        if (route === 'complete' || route === 'reopen') {
+            const checks = byId('items').querySelectorAll?.('input[type=checkbox]') ?? [];
+            const moved = Array.from(checks).find(check => check.value === body.occurrenceId);
+            const group = moved?.closest('details.completed');
+            if (group && !group.open) group.querySelector('summary').focus();
+            else moved?.focus();
+        }
     } else if (data.code === 'choice') {
         notice.textContent = '';
         // O bloqueio durante o POST removeu o foco. O diálogo nativo o devolverá aqui.
         trigger?.focus();
         offerChoice(current.goals.find(goal => goal.id === body.id), data);
+    } else if (response.status === 422 && route === 'edit' && !body.title) {
+        await load('Ícone recusado. Confira a escolha e tente novamente.');
     } else if (response.status === 422 && ['habits', 'edit'].includes(route)) {
         notice.textContent = '';
         byId('error').textContent = 'Confira o campo indicado, as datas e as opções de frequência.';
@@ -519,6 +602,7 @@ function openEditor(habit) {
     byId('personal').open = Boolean(habit);
     const defaults = { category: '', time: '', icon: '●', color: '#7650ce' };
     for (const [key, fallback] of Object.entries(defaults)) byId(key).value = habit?.[key] || fallback;
+    window.OrbitIcons?.refresh();
 
     const rule = habit?.rule ?? {};
     byId('frequency').value = rule.type ?? 'daily';
@@ -642,6 +726,7 @@ byId('today').addEventListener('click', () => {
     load();
 });
 day.addEventListener('change', () => {
+    if (day.value && day.validity && !day.reportValidity()) return;
     if (!day.value) day.value = today();
     load();
 });
@@ -651,7 +736,7 @@ retry.addEventListener('click', () => {
     else load();
 });
 window.addEventListener('focus', () => {
-    if (!editor.open && !choice.open && !byId('history').open && !byId('removal').open && !review) load();
+    if (!document.querySelector?.('dialog[open]') && !review) load();
 });
 for (const id of Object.keys(pages)) {
     byId('nav-' + id).addEventListener('click', () => navigate(id));
@@ -671,6 +756,10 @@ byId('defaults').addEventListener('click', () => {
 });
 byId('order').addEventListener('change', () => {
     visual.order = byId('order').value;
+    applyVisual();
+    if (current) renderCards(current);
+});
+window.OrbitPreferences?.mount(() => visual, () => {
     applyVisual();
     if (current) renderCards(current);
 });

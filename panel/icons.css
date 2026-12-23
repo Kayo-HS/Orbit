@@ -1,0 +1,61 @@
+.icon-field, #pickIcon, #customIcon {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+#customIcon {
+    align-items: end;
+}
+
+#picker {
+    width: min(400px, 94vw);
+}
+
+#picker label {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+#iconNotice {
+    display: block;
+    margin-top: 12px;
+}
+
+#icons {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.habit-icon, #icons button, #iconPreview {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+    display: grid;
+    place-items: center;
+}
+
+.habit-icon {
+    order: -1;
+    width: 44px;
+    max-height: 64px;
+    overflow: hidden;
+    flex: none;
+}
+
+#icons button {
+    padding: 6px 0;
+    border-color: var(--line);
+}
+
+.habit-icon img, #icons img, #iconPreview img {
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+    border-radius: 5px;
+    background: #e7e4f6;
+}

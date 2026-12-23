@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../panel/app.js', import.meta.url), 'utf8');
 
-function panel() {
+function panel(preferences = {}) {
     const elements = new Map();
     const requests = [];
     function element() {
@@ -33,7 +33,7 @@ function panel() {
         if (!elements.has(id)) elements.set(id, element());
         return elements.get(id);
     }
-    const storage = new Map();
+    const storage = new Map([['orbit.visual', JSON.stringify(preferences)]]);
     const context = {
         localStorage: {
             getItem: key => storage.get(key),
@@ -65,6 +65,19 @@ function panel() {
     }
     return { ...context, get: getElementById, requests, snapshot, respond };
 }
+
+test('concluídos respeitam a ordem e a reabertura com crédito fica pendente', () => {
+    const { organize } = panel();
+    const done = { items: [{ isCompleted: true }] };
+    const reopened = { items: [{ isCompleted: false, creditDay: '2026-12-22' }] };
+    const goal = { items: [], goal: { slots: [{ isCompleted: false }] } };
+    const entries = Object.freeze([done, reopened, goal]);
+
+    assert.deepEqual([...organize(entries, 'original').list], entries);
+    assert.deepEqual([...organize(entries, 'final').list], [reopened, goal, done]);
+    assert.deepEqual([...organize(entries, 'grupo').group], [done]);
+    assert.deepEqual([...organize(entries, 'grupo').list], [reopened, goal]);
+});
 
 test('Configurações persistem tema sem alterar o plano e permitem restaurar padrões', () => {
     const { get, localStorage, requests } = panel();
@@ -233,9 +246,29 @@ test('Ordenar manualmente e alternar para categoria preserva a ordem escolhida',
     organize('category');
     organize('manual');
 
-    assert.equal(get('items').children[0].children[0].children[0].textContent, 'Correr');
+    const content = get('items').children[0].children[0];
+    const label = content.children.find(child => child.className === 'row');
+    assert.equal(label.children.at(-1).textContent, 'Correr');
     assert.equal(requests.length, 1);
 });
+
+for (const completed of ['final', 'grupo']) {
+    test('Subir troca os pendentes visíveis e preserva a posição manual do concluído em ' + completed, async () => {
+        const { get, respond, snapshot, localStorage } = panel({ order: 'manual', completed });
+        const habits = ['Ler', 'Piano', 'Correr'].map(title => ({ id: title, title }));
+        const items = habits.map(habit => ({
+            occurrenceId: habit.id, habitId: habit.id, title: habit.title,
+            kind: 'daily', isCompleted: habit.id === 'Piano', creditDay: null, validSequences: []
+        }));
+        await respond(0, { ...snapshot, habits, items });
+
+        const runner = get('items').children[1].children[0];
+        runner.children.find(child => child.textContent === 'Subir').click();
+
+        const saved = JSON.parse(localStorage.getItem('orbit.visual'));
+        assert.deepEqual(saved.ids, ['Correr', 'Piano', 'Ler']);
+    });
+}
 
 test('Trocar a geração retira IDs apagados da ordem visual', async () => {
     const { get, requests, respond, snapshot, localStorage, window } = panel();
