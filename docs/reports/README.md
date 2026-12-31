@@ -34,5 +34,11 @@ Ordem de execução, do mais antigo ao mais recente. O estado descreve o resulta
 | 06.1 | [Integração do painel](fase-06-1-integracao.md) | 22/12/2026 · mapa anual, ícones e preferências |
 | 06.2 | [Validação comparativa](fase-06-2-validacao.md) | 22/12/2026 · 163 testes e 29 capturas |
 | 06.1 | [Versionamento das fases 05 e 06](fase-06-1-versionamento.md) | 23/12/2026 · identidade oficial e 168 testes |
+| 06.2 | [Publicação experimental](fase-06-2-publicacao.md) | 23/12/2026 · v0.2.0 |
+| 06.3 | [Atualização pessoal](fase-06-3-atualizacao.md) | 23/12/2026 · porta 4317 e reversão |
+| 06.1 | [Reconciliação • Histórico e privacidade](fase-06-1-reconciliacao.md) | 30/12/2026 · parcial |
+| 06.2 | [Reconciliação • Publicação experimental](fase-06-2-reconciliacao.md) | 30/12/2026 · parcial |
+| 06.3 | [Reconciliação • Instalação pessoal](fase-06-3-reconciliacao.md) | 30/12/2026 · parcial |
+| 06.4 | [Encerramento documental](fase-06-4-encerramento.md) | 30/12/2026 · visibilidade pública aprovada e README corrigido |
 
 Use o [modelo de relatório](../templates/REPORT_TEMPLATE.md) e acrescente uma entrada por atividade. Para localizar o commit que introduziu um documento, use `git log --diff-filter=A -- docs/reports/nome-do-arquivo.md`.
