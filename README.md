@@ -1,6 +1,6 @@
 # Orbit
 
-Planejador local de tarefas e hábitos com API local e SQLite. A [identidade oficial do Orbit](docs/decisions/ADR-016.md) inclui mapa anual, ícones e personalização. Esta árvore prepara a versão experimental 0.2.0. A publicação depende da integração em main.
+Planejador local de tarefas e hábitos com API local e SQLite. A [identidade oficial do Orbit](docs/decisions/ADR-016.md) inclui mapa anual, ícones e personalização. A versão experimental [v0.2.0](https://github.com/Kayo-HS/Orbit/tree/v0.2.0) foi integrada à branch `main` e está disponível por tag.
 
 ## Instalação pessoal no Arch Linux
 
@@ -27,7 +27,7 @@ dados="${XDG_DATA_HOME:-$HOME/.local/share}/orbit"
 node "$dados/releases/v0.2.0/src/server.js" "/caminho/restaurado.sqlite" 4320
 ```
 
-Confira o histórico em 127.0.0.1:4320. Encerre essa conferência com Ctrl+C. Para usar a cópia recuperada separadamente, pare o serviço pessoal e execute novamente o servidor com a cópia. Para voltar, encerre esse processo e execute `orbit start`. A CLI continua vinculada ao banco original. A ativação permanente de outra base exige reconfiguração deliberada. Não há fusão de escritas. Antes de voltar a uma versão anterior, preserve a base atual e valide um backup compatível em destino novo. Esta é a primeira versão instalada.
+Confira o histórico em 127.0.0.1:4320. Encerre essa conferência com Ctrl+C. Para usar a cópia recuperada separadamente, pare o serviço pessoal e execute novamente o servidor com a cópia. Para voltar, encerre esse processo e execute `orbit start`. A CLI continua vinculada ao banco original. A ativação permanente de outra base exige reconfiguração deliberada. Não há fusão de escritas. Antes de voltar a uma versão anterior, preserve a base atual e valide um backup compatível em destino novo. Confira a versão instalada com `orbit --version` antes de escolher o diretório de execução.
 
 Use o diretório da versão efetivamente instalada. Para a instalação original, substitua `v0.2.0` por `v0.1.0` no exemplo.
 
